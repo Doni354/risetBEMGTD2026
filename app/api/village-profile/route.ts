@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { revalidatePath } from 'next/cache';
 import { adminDb } from '@/lib/firebase/admin';
-import { verifyAdmin, getTokenFromRequest } from '@/lib/firebase/verify-admin';
+import { verifyAdmin, getTokenFromRequest, hasAdminPrivileges } from '@/lib/firebase/verify-admin';
 import { VillageProfile } from '@/lib/types';
 import { MOCK_VILLAGE_PROFILE } from '@/lib/firebase/mock-data';
 
@@ -13,6 +14,13 @@ const VILLAGE_ID = 'main-village';
  */
 export async function GET() {
   try {
+    if (!adminDb) {
+      return NextResponse.json(
+        { error: 'Database not initialized' },
+        { status: 500 }
+      );
+    }
+
     const docRef = adminDb.collection('village_profile').doc(VILLAGE_ID);
     const docSnap = await docRef.get();
 
@@ -38,6 +46,13 @@ export async function GET() {
  */
 export async function PUT(request: NextRequest) {
   try {
+    if (!adminDb) {
+      return NextResponse.json(
+        { error: 'Database not initialized' },
+        { status: 500 }
+      );
+    }
+
     // Get token from header
     const token = getTokenFromRequest(request);
     if (!token) {
@@ -47,9 +62,9 @@ export async function PUT(request: NextRequest) {
       );
     }
 
-    // Verify admin
+    // Verify admin privileges
     const admin = await verifyAdmin(token);
-    if (!admin) {
+    if (!admin || !hasAdminPrivileges(admin)) {
       return NextResponse.json(
         { error: 'Forbidden - Admin access required' },
         { status: 403 }
@@ -71,6 +86,8 @@ export async function PUT(request: NextRequest) {
       ...data,
       updatedAt: Date.now(),
     }, { merge: true });
+
+    revalidatePath('/');
 
     return NextResponse.json({
       message: 'Village profile updated successfully',

@@ -1,8 +1,24 @@
 import { Metadata } from 'next';
 import Image from 'next/image';
 import Link from 'next/link';
-import { MapPin, Phone, Mail, Users, Home, Ruler, ArrowRight, Calendar, ExternalLink, ShoppingBag } from 'lucide-react';
-import { VillageEvent, Product, getItemImages } from '@/lib/types';
+import {
+  MapPin,
+  Phone,
+  Mail,
+  Users,
+  Home,
+  Ruler,
+  ArrowRight,
+  Calendar,
+  ExternalLink,
+  ShoppingBag,
+  FileText,
+  Clock,
+  Banknote,
+  Globe,
+  Printer,
+} from 'lucide-react';
+import { VillageEvent, Product, LetterService, getItemImages } from '@/lib/types';
 import { MOCK_VILLAGE_PROFILE } from '@/lib/firebase/mock-data';
 import Navbar from '@/components/navbar';
 import Footer from '@/components/footer';
@@ -12,6 +28,31 @@ import { siteUrl } from '@/lib/utils';
 export const dynamic = 'force-dynamic';
 export const revalidate = 0;
 
+function formatWhatsAppUrl(raw?: string): string {
+  const fallback = 'https://wa.me/6281234567890';
+  if (!raw || !raw.trim()) return fallback;
+  const trimmed = raw.trim();
+  if (/^https?:\/\//i.test(trimmed)) return trimmed;
+  let digits = trimmed.replace(/\D/g, '');
+  if (!digits) return fallback;
+  if (digits.startsWith('0')) {
+    digits = `62${digits.slice(1)}`;
+  } else if (digits.startsWith('8')) {
+    digits = `62${digits}`;
+  }
+  return `https://wa.me/${digits}`;
+}
+
+function truncateAtWord(text?: string, maxLength = 180): string {
+  if (!text) return '';
+  const cleaned = text.trim();
+  if (cleaned.length <= maxLength) return cleaned;
+  const sliced = cleaned.slice(0, maxLength);
+  const lastSpace = sliced.lastIndexOf(' ');
+  const truncated = (lastSpace > 0 ? sliced.slice(0, lastSpace) : sliced).replace(/[,.;:\s]+$/, '');
+  return `${truncated}...`;
+}
+
 /**
  * Homepage Desa Dlemer
  * Sections: Hero, Tentang, Statistik, Potensi Unggulan, Acara, Produk Preview, Kontak
@@ -20,30 +61,42 @@ async function HomePage() {
   let profile = MOCK_VILLAGE_PROFILE;
   let events: VillageEvent[] = [];
   let products: Product[] = [];
+  let letterServices: LetterService[] = [];
 
   try {
-    const docSnap = await adminDb.collection('village_profile').doc('main-village').get();
-    if (docSnap.exists) {
-      profile = docSnap.data() as typeof MOCK_VILLAGE_PROFILE;
+    if (adminDb) {
+      const docSnap = await adminDb.collection('village_profile').doc('main-village').get();
+      if (docSnap.exists) {
+        profile = docSnap.data() as typeof MOCK_VILLAGE_PROFILE;
+      }
+
+      const eventsSnap = await adminDb.collection('events')
+        .where('approved', '==', true)
+        .get();
+
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      const fetchedEvents = eventsSnap.docs.map((doc: any) => ({ id: doc.id, ...doc.data() }) as VillageEvent);
+      fetchedEvents.sort((a: VillageEvent, b: VillageEvent) => b.date - a.date);
+      events = fetchedEvents.slice(0, 3);
+
+      const productsSnap = await adminDb.collection('products')
+        .where('approved', '==', true)
+        .get();
+
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      const fetchedProducts = productsSnap.docs.map((doc: any) => ({ id: doc.id, ...doc.data() }) as Product);
+      fetchedProducts.sort((a: Product, b: Product) => (b.createdAt || 0) - (a.createdAt || 0));
+      products = fetchedProducts.slice(0, 3);
+
+      const lettersSnap = await adminDb.collection('letter_services')
+        .where('isActive', '==', true)
+        .get();
+
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      const fetchedLetters = lettersSnap.docs.map((doc: any) => ({ id: doc.id, ...doc.data() }) as LetterService);
+      fetchedLetters.sort((a: LetterService, b: LetterService) => (b.createdAt || 0) - (a.createdAt || 0));
+      letterServices = fetchedLetters.slice(0, 3);
     }
-
-    const eventsSnap = await adminDb.collection('events')
-      .where('approved', '==', true)
-      .get();
-
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    let fetchedEvents = eventsSnap.docs.map((doc: any) => ({ id: doc.id, ...doc.data() }) as VillageEvent);
-    fetchedEvents.sort((a: VillageEvent, b: VillageEvent) => b.date - a.date);
-    events = fetchedEvents.slice(0, 3);
-
-    const productsSnap = await adminDb.collection('products')
-      .where('approved', '==', true)
-      .get();
-
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    let fetchedProducts = productsSnap.docs.map((doc: any) => ({ id: doc.id, ...doc.data() }) as Product);
-    fetchedProducts.sort((a: Product, b: Product) => (b.createdAt || 0) - (a.createdAt || 0));
-    products = fetchedProducts.slice(0, 3);
   } catch (error) {
     console.error('Error fetching data on server:', error);
   }
@@ -91,7 +144,7 @@ async function HomePage() {
 
             {/* Tagline */}
             <p className="text-white/75 text-lg md:text-xl max-w-2xl leading-relaxed mb-8 animate-fade-in-up delay-200">
-              {descParagraphs[0]?.slice(0, 180)}...
+              {truncateAtWord(descParagraphs[0], 180)}
             </p>
 
             {/* Stats pills */}
@@ -348,8 +401,114 @@ async function HomePage() {
           </section>
         )}
 
-        {/* ── Acara Desa ── */}
+        {/* ── Layanan Surat Desa ── */}
         <section className="py-24 px-4 bg-white relative overflow-hidden">
+          <div className="absolute left-0 top-0 w-[500px] h-[500px] bg-[#1B4332]/4 rounded-full blur-3xl -translate-x-1/2 -translate-y-1/2 pointer-events-none" />
+
+          <div className="max-w-6xl mx-auto relative z-10">
+            <div className="flex flex-col md:flex-row md:items-end justify-between mb-14 gap-6">
+              <div>
+                <span className="inline-flex items-center gap-2 text-[#C9A84C] font-bold text-xs tracking-widest uppercase bg-[#C9A84C]/10 px-4 py-2 rounded-full">
+                  <FileText className="w-3 h-3" />
+                  Administrasi Desa
+                </span>
+                <h2 className="font-display text-4xl md:text-5xl font-bold text-gray-900 mt-4">
+                  Layanan Surat<br />
+                  <span className="gradient-text">Desa Dlemer</span>
+                </h2>
+                <p className="text-gray-500 mt-4 text-base max-w-lg leading-relaxed">
+                  Akses persyaratan berkas, unduh format surat gratis tanpa login, atau ajukan surat secara online dan pantau progresnya di Aplikasi Warga.
+                </p>
+              </div>
+              <Link
+                href="/surat"
+                className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-[#1B4332] text-white font-semibold hover:bg-[#2D6A4F] transition-all duration-300 text-sm group whitespace-nowrap shadow-sm"
+              >
+                Lihat Semua Layanan Surat
+                <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
+              </Link>
+            </div>
+
+            {letterServices.length > 0 ? (
+              <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+                {letterServices.map((svc) => (
+                  <Link
+                    key={svc.id}
+                    href={`/surat/${svc.id}`}
+                    className="group bg-[#FAFAF8] hover:bg-white rounded-3xl p-6 border border-gray-100 hover:border-[#1B4332]/20 shadow-sm hover:shadow-xl transition-all duration-300 flex flex-col hover:-translate-y-1"
+                  >
+                    <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
+                      <span className="px-3 py-1 rounded-full bg-[#1B4332]/8 text-[#1B4332] text-[11px] font-bold uppercase tracking-wide">
+                        {svc.category}
+                      </span>
+                      {svc.allowOnlineRequest ? (
+                        <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 text-[11px] font-semibold">
+                          <Globe className="w-3 h-3" />
+                          Online
+                        </span>
+                      ) : (
+                        <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-amber-50 text-amber-800 text-[11px] font-semibold">
+                          <Printer className="w-3 h-3" />
+                          Unduh Format
+                        </span>
+                      )}
+                    </div>
+
+                    <h3 className="font-bold text-gray-900 text-lg mb-2 group-hover:text-[#1B4332] transition-colors leading-snug">
+                      {svc.title}
+                    </h3>
+                    <p className="text-gray-500 text-sm line-clamp-2 leading-relaxed mb-5 flex-1">
+                      {svc.description}
+                    </p>
+
+                    <div className="flex items-center gap-4 text-xs text-gray-500 mb-5">
+                      <span className="inline-flex items-center gap-1.5">
+                        <Clock className="w-3.5 h-3.5 text-[#C9A84C]" />
+                        {svc.estimatedTime || '1–3 Hari Kerja'}
+                      </span>
+                      <span className="inline-flex items-center gap-1.5">
+                        <Banknote className="w-3.5 h-3.5 text-[#1B4332]" />
+                        {svc.fee || 'Gratis'}
+                      </span>
+                    </div>
+
+                    <div className="pt-4 border-t border-gray-200/70 flex items-center justify-between text-sm font-bold text-[#1B4332]">
+                      <span>{svc.allowOnlineRequest ? 'Ajukan & Lihat Panduan' : 'Unduh & Lihat Panduan'}</span>
+                      <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
+                    </div>
+                  </Link>
+                ))}
+              </div>
+            ) : (
+              <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#1B4332] to-[#0D2B1D] p-8 md:p-12 text-white shadow-xl">
+                <div className="absolute inset-0 bg-[linear-gradient(to_right,#ffffff06_1px,transparent_1px),linear-gradient(to_bottom,#ffffff06_1px,transparent_1px)] bg-[size:24px_24px]" />
+                <div className="relative z-10 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+                  <div className="max-w-xl">
+                    <div className="w-12 h-12 rounded-2xl bg-[#C9A84C]/20 border border-[#C9A84C]/30 text-[#C9A84C] flex items-center justify-center mb-4">
+                      <FileText className="w-6 h-6" />
+                    </div>
+                    <h3 className="font-display text-2xl md:text-3xl font-bold text-white mb-2">
+                      Urus Surat Administrasi Desa Lebih Mudah
+                    </h3>
+                    <p className="text-white/70 text-sm md:text-base leading-relaxed">
+                      Cek persyaratan lengkap, unduh template surat cetak secara gratis, atau ajukan permohonan online langsung melalui portal Layanan Surat Desa Dlemer.
+                    </p>
+                  </div>
+                  <Link
+                    href="/surat"
+                    className="inline-flex items-center gap-2 px-7 py-3.5 rounded-full bg-[#C9A84C] text-[#1B4332] font-extrabold text-sm hover:bg-[#FFE599] transition-all duration-300 hover:scale-105 shrink-0"
+                  >
+                    Buka Layanan Surat
+                    <ArrowRight className="w-4 h-4" />
+                  </Link>
+                </div>
+              </div>
+            )}
+          </div>
+        </section>
+
+        {/* ── Acara Desa ── */}
+        <section className="py-24 px-4 bg-[#FAFAF8] relative overflow-hidden">
           <div className="absolute right-0 top-0 w-[600px] h-[600px] bg-[#FAFAF8] rounded-full blur-3xl translate-x-1/2 -translate-y-1/2 pointer-events-none" />
 
           <div className="max-w-6xl mx-auto relative z-10">
@@ -620,7 +779,7 @@ async function HomePage() {
                 <h3 className="font-display font-bold text-white text-2xl mb-2">Chat Langsung via WhatsApp</h3>
                 <p className="text-white/50 text-sm mb-6">Respons cepat dalam jam kerja. Kami siap membantu Anda!</p>
                 <a
-                  href={profile.socialMedia?.whatsapp || 'https://wa.me/6281234567890'}
+                  href={formatWhatsAppUrl(profile.socialMedia?.whatsapp)}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="inline-flex items-center gap-3 px-8 py-3.5 bg-[#C9A84C] text-[#1B4332] rounded-full font-bold hover:bg-[#FFE599] transition-all duration-300 hover:scale-105 hover:shadow-xl hover:shadow-[#C9A84C]/30"
@@ -646,9 +805,11 @@ export default HomePage;
 export async function generateMetadata(): Promise<Metadata> {
   let profile = MOCK_VILLAGE_PROFILE;
   try {
-    const docSnap = await adminDb.collection('village_profile').doc('main-village').get();
-    if (docSnap.exists) {
-      profile = docSnap.data() as typeof MOCK_VILLAGE_PROFILE;
+    if (adminDb) {
+      const docSnap = await adminDb.collection('village_profile').doc('main-village').get();
+      if (docSnap.exists) {
+        profile = docSnap.data() as typeof MOCK_VILLAGE_PROFILE;
+      }
     }
   } catch (error) {
     console.error('Error fetching village profile for metadata:', error);

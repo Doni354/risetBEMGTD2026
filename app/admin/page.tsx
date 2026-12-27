@@ -7,18 +7,19 @@ import { Button } from '@/components/ui/button';
 import VillageProfileForm from '@/components/admin/village-profile-form';
 import ProductManagement from '@/components/admin/product-management';
 import EventManagement from '@/components/admin/event-management';
+import LetterManagement from '@/components/admin/letter-management';
 import DashboardStats from '@/components/admin/dashboard-stats';
 import RbacManagement from '@/components/admin/rbac-management';
 import DangerZone from '@/components/admin/danger-zone';
 import {
   Loader2, LogOut, LayoutDashboard, ShoppingBag, MapPin, ShieldAlert,
   CalendarDays, ChevronRight, Menu, X, ShieldCheck, Crown, ExternalLink,
-  Smartphone
+  Smartphone, FileText
 } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 
-type Module = 'dashboard' | 'products' | 'events' | 'profile' | 'rbac';
+type Module = 'dashboard' | 'products' | 'events' | 'letters' | 'profile' | 'rbac';
 
 interface NavItem {
   id: Module;
@@ -31,6 +32,7 @@ const ALL_NAV_ITEMS: NavItem[] = [
   { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard },
   { id: 'products', label: 'Produk UMKM', icon: ShoppingBag },
   { id: 'events', label: 'Acara Desa', icon: CalendarDays },
+  { id: 'letters', label: 'Layanan Surat', icon: FileText },
   { id: 'profile', label: 'Profil Desa', icon: MapPin },
   { id: 'rbac', label: 'Manajemen Role (RBAC)', icon: ShieldCheck, superAdminOnly: true },
 ];
@@ -44,6 +46,7 @@ export default function AdminPage() {
   const [userData, setUserData] = useState<AdminUser | null>(null);
   const [adminId, setAdminId] = useState('');
   const [villageProfile, setVillageProfile] = useState<VillageProfile | null>(null);
+  const [profileVersion, setProfileVersion] = useState(0);
   const [activeModule, setActiveModule] = useState<Module>('dashboard');
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [refreshKey, setRefreshKey] = useState(0);
@@ -84,6 +87,19 @@ export default function AdminPage() {
   const handleLogout = async () => {
     await logout();
     router.push('/');
+  };
+
+  const refreshVillageProfile = async () => {
+    try {
+      const profileRes = await fetch('/api/village-profile', { cache: 'no-store' });
+      if (profileRes.ok) {
+        const updatedProfile = await profileRes.json();
+        setVillageProfile(updatedProfile);
+        setProfileVersion((v) => v + 1);
+      }
+    } catch (error) {
+      console.error('Failed to refresh village profile:', error);
+    }
   };
 
   const visibleNavItems = ALL_NAV_ITEMS.filter((item) => {
@@ -330,6 +346,10 @@ export default function AdminPage() {
             />
           )}
 
+          {activeModule === 'letters' && (
+            <LetterManagement idToken={idToken} />
+          )}
+
           {activeModule === 'profile' && (
             <div className="space-y-4">
               <div>
@@ -338,9 +358,10 @@ export default function AdminPage() {
               </div>
               {villageProfile ? (
                 <VillageProfileForm
+                  key={profileVersion}
                   initialData={villageProfile}
                   idToken={idToken}
-                  onSuccess={() => {}}
+                  onSuccess={refreshVillageProfile}
                 />
               ) : (
                 <div className="bg-white rounded-2xl border border-gray-100 p-12 text-center text-gray-400">

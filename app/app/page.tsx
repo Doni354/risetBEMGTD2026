@@ -4,15 +4,15 @@ import Image from 'next/image';
 import Navbar from '@/components/navbar';
 import Footer from '@/components/footer';
 import {
-  Download, Smartphone, ShoppingBag, Calendar, CheckCircle2,
-  ShieldCheck, HelpCircle, ArrowRight, Sparkles, ExternalLink,
-  ChevronDown
+  Download, ShoppingBag, Calendar, CheckCircle2,
+  ShieldCheck, HelpCircle, Sparkles,
+  ChevronDown, FileText
 } from 'lucide-react';
 
 export const metadata: Metadata = {
   title: 'Unduh Aplikasi Mobile Desa Dlemer — Aplikasi Warga',
   description:
-    'Unduh aplikasi resmi Desa Dlemer untuk Android. Lakukan pengajuan produk UMKM lokal, pendaftaran acara warga, dan nikmati kemudahan digitalisasi desa langsung dari smartphone Anda.',
+    'Unduh aplikasi resmi Desa Dlemer untuk Android. Pantau status pengajuan surat desa secara real-time, unduh surat bertanda tangan digital, ajukan produk UMKM, dan daftarkan acara warga langsung dari smartphone Anda.',
 };
 
 const APK_DOWNLOAD_URL =
@@ -45,7 +45,7 @@ export default function AppDownloadPage() {
             </h1>
 
             <p className="text-white/70 text-base md:text-lg mt-6 max-w-2xl mx-auto leading-relaxed">
-              Pengajuan produk UMKM desa ke marketplace resmi dan pendaftaran kegiatan warga kini dapat dilakukan secara cepat dan mudah via aplikasi mobile resmi <b>Desa Dlemer</b>.
+              Pantau status pengajuan surat desa secara real-time, unduh surat bertanda tangan digital dengan akun Google, serta ajukan produk UMKM dan pendaftaran kegiatan warga via aplikasi mobile resmi <b>Desa Dlemer</b>.
             </p>
 
             {/* Primary Download CTAs */}
@@ -93,49 +93,64 @@ export default function AppDownloadPage() {
             </p>
           </div>
 
-          <div className="grid md:grid-cols-3 gap-8">
-            {/* Card 1: Pengajuan Produk */}
-            <div className="bg-white rounded-3xl p-8 border border-gray-100 shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all duration-300 flex flex-col">
+          <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
+            {/* Card 1: Pengajuan & Pantau Status Surat Desa */}
+            <div className="bg-white rounded-3xl p-7 border border-[#C9A84C]/30 shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all duration-300 flex flex-col">
+              <div className="w-14 h-14 rounded-2xl bg-[#1B4332]/10 text-[#1B4332] flex items-center justify-center mb-6">
+                <FileText className="w-7 h-7" />
+              </div>
+              <h3 className="text-lg font-bold text-gray-900 mb-2">Pengajuan &amp; Pantau Status Surat</h3>
+              <p className="text-gray-500 text-sm leading-relaxed flex-1">
+                Ajukan surat desa atau lacak pengajuan dari website secara real-time (<b>Menunggu</b> → <b>Diproses</b> → <b>Selesai</b>) serta unduh surat bertanda tangan digital langsung dengan akun Google Anda.
+              </p>
+              <div className="mt-6 pt-4 border-t border-gray-100 text-xs font-semibold text-[#1B4332] flex items-center gap-1.5">
+                <CheckCircle2 className="w-4 h-4 text-[#C9A84C] shrink-0" />
+                Tracking Real-Time &amp; Surat Digital
+              </div>
+            </div>
+
+            {/* Card 2: Pengajuan Produk */}
+            <div className="bg-white rounded-3xl p-7 border border-gray-100 shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all duration-300 flex flex-col">
               <div className="w-14 h-14 rounded-2xl bg-emerald-50 text-emerald-700 flex items-center justify-center mb-6">
                 <ShoppingBag className="w-7 h-7" />
               </div>
-              <h3 className="text-xl font-bold text-gray-900 mb-2">Pengajuan Produk UMKM</h3>
+              <h3 className="text-lg font-bold text-gray-900 mb-2">Pengajuan Produk UMKM</h3>
               <p className="text-gray-500 text-sm leading-relaxed flex-1">
                 Punya usaha kerupuk, petis, batik, atau hasil laut? Foto produk langsung lewat HP, isi detail dan harga, lalu ajukan ke etalase desa tanpa perantara.
               </p>
               <div className="mt-6 pt-4 border-t border-gray-100 text-xs font-semibold text-emerald-700 flex items-center gap-1.5">
-                <CheckCircle2 className="w-4 h-4 text-emerald-600" />
+                <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
                 Langsung Tayang di Website Resmi
               </div>
             </div>
 
-            {/* Card 2: Pengajuan Acara */}
-            <div className="bg-white rounded-3xl p-8 border border-gray-100 shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all duration-300 flex flex-col">
+            {/* Card 3: Pengajuan Acara */}
+            <div className="bg-white rounded-3xl p-7 border border-gray-100 shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all duration-300 flex flex-col">
               <div className="w-14 h-14 rounded-2xl bg-purple-50 text-purple-700 flex items-center justify-center mb-6">
                 <Calendar className="w-7 h-7" />
               </div>
-              <h3 className="text-xl font-bold text-gray-900 mb-2">Pendaftaran Acara Warga</h3>
+              <h3 className="text-lg font-bold text-gray-900 mb-2">Pendaftaran Acara Warga</h3>
               <p className="text-gray-500 text-sm leading-relaxed flex-1">
                 Adakan pengajian akbar, turnamen olahraga antar RT, perayaan hari besar, atau kerja bakti? Daftarkan kegiatannya agar masuk agenda resmi desa.
               </p>
               <div className="mt-6 pt-4 border-t border-gray-100 text-xs font-semibold text-purple-700 flex items-center gap-1.5">
-                <CheckCircle2 className="w-4 h-4 text-purple-600" />
+                <CheckCircle2 className="w-4 h-4 text-purple-600 shrink-0" />
                 Terhubung ke Kalender Desa
               </div>
             </div>
 
-            {/* Card 3: Keamanan & Akun Google */}
-            <div className="bg-white rounded-3xl p-8 border border-gray-100 shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all duration-300 flex flex-col">
+            {/* Card 4: Keamanan & Akun Google */}
+            <div className="bg-white rounded-3xl p-7 border border-gray-100 shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all duration-300 flex flex-col">
               <div className="w-14 h-14 rounded-2xl bg-blue-50 text-blue-700 flex items-center justify-center mb-6">
                 <ShieldCheck className="w-7 h-7" />
               </div>
-              <h3 className="text-xl font-bold text-gray-900 mb-2">Login Cepat dengan Google</h3>
+              <h3 className="text-lg font-bold text-gray-900 mb-2">Login Cepat dengan Google</h3>
               <p className="text-gray-500 text-sm leading-relaxed flex-1">
-                Tidak perlu menghafal banyak password. Warga cukup masuk sekali menggunakan akun Google yang sudah terpasang di smartphone Android Anda.
+                Cukup masuk sekali menggunakan akun Google yang sama dengan pengajuan surat di website agar seluruh riwayat dan dokumen digital Anda tersinkronisasi otomatis.
               </p>
               <div className="mt-6 pt-4 border-t border-gray-100 text-xs font-semibold text-blue-700 flex items-center gap-1.5">
-                <CheckCircle2 className="w-4 h-4 text-blue-600" />
-                Aman, Terenkripsi, & Praktis
+                <CheckCircle2 className="w-4 h-4 text-blue-600 shrink-0" />
+                Aman, Terenkripsi, &amp; Praktis
               </div>
             </div>
           </div>
@@ -204,7 +219,7 @@ export default function AppDownloadPage() {
                 <div>
                   <h4 className="font-bold text-gray-900 text-base">Tekan &quot;Install&quot; dan Buka Aplikasi</h4>
                   <p className="text-gray-600 text-sm mt-1">
-                    Tekan tombol <b>Install / Pasang</b>. Setelah selesai, buka aplikasi <b>Desa Dlemer</b> dan masuk menggunakan akun Google Anda. Anda siap mengajukan produk dan acara!
+                    Tekan tombol <b>Install / Pasang</b>. Setelah selesai, buka aplikasi <b>Desa Dlemer</b> dan masuk menggunakan akun Google Anda. Anda siap memantau status surat digital, mengajukan produk UMKM, dan mendaftarkan acara!
                   </p>
                 </div>
               </div>

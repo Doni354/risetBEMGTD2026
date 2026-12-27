@@ -65,6 +65,52 @@ export async function verifyAdmin(token: string): Promise<AdminUser | null> {
   }
 }
 
+/**
+ * Verify any authenticated Firebase user from ID Token.
+ * Also syncs to Firestore `admin_users` with default role 'user' if not yet present
+ * so RBAC stays aware of registered users.
+ */
+export async function verifyFirebaseUser(
+  token: string
+): Promise<{ uid: string; email: string; displayName: string; photoURL: string } | null> {
+  try {
+    if (!adminAuth) {
+      console.warn('[Verify Firebase User] Firebase Admin Auth not initialized.');
+      return null;
+    }
+
+    const decodedToken = await adminAuth.verifyIdToken(token);
+    const uid = decodedToken.uid;
+    const email = (decodedToken.email || '').toLowerCase().trim();
+    const isSuperAdminEmail = email === SUPER_ADMIN_EMAIL.toLowerCase();
+    const displayName = decodedToken.name || email || 'Warga';
+    const photoURL = decodedToken.picture || '';
+
+    if (adminDb) {
+      const userRef = adminDb.collection('admin_users').doc(uid);
+      const userDoc = await userRef.get();
+
+      if (!userDoc.exists) {
+        const newUser: AdminUser = {
+          id: uid,
+          email,
+          displayName: decodedToken.name || (isSuperAdminEmail ? 'Doni (Super Admin)' : email),
+          role: isSuperAdminEmail ? 'superadmin' : 'user',
+          createdAt: Date.now(),
+          lastLogin: Date.now(),
+          photoURL,
+        };
+        await userRef.set(newUser);
+      }
+    }
+
+    return { uid, email, displayName, photoURL };
+  } catch (error) {
+    console.error('[Verify Firebase User] Error:', error);
+    return null;
+  }
+}
+
 /** Check if user has admin dashboard privileges (moderator, admin, or superadmin) */
 export function hasAdminPrivileges(user: AdminUser | null): boolean {
   if (!user) return false;

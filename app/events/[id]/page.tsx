@@ -12,28 +12,41 @@ export const dynamic = 'force-dynamic';
 export const revalidate = 0;
 
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
-  const resolvedParams = await params;
-  const doc = await adminDb.collection('events').doc(resolvedParams.id).get();
-  if (!doc.exists) return { title: 'Acara Tidak Ditemukan' };
-  const data = doc.data() as VillageEvent;
-  
-  return {
-    title: `${data.title} | Acara Desa`,
-    description: data.description,
-  };
+  try {
+    const resolvedParams = await params;
+    if (!adminDb) return { title: 'Acara Desa | Desa Dlemer' };
+    const doc = await adminDb.collection('events').doc(resolvedParams.id).get();
+    if (!doc.exists) return { title: 'Acara Tidak Ditemukan' };
+    const data = doc.data() as VillageEvent;
+
+    return {
+      title: `${data.title} | Acara Desa`,
+      description: data.description,
+    };
+  } catch (error) {
+    console.error('Error generating event metadata:', error);
+    return { title: 'Acara Desa | Desa Dlemer' };
+  }
 }
 
 export default async function EventDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const resolvedParams = await params;
-  
+
   // 1. Fetch main event
-  const doc = await adminDb.collection('events').doc(resolvedParams.id).get();
-  if (!doc.exists) notFound();
-  
-  const event = doc.data() as VillageEvent;
-  
-  if (!event.approved) {
-    // Hide unapproved events from public
+  let event: VillageEvent | null = null;
+  try {
+    if (adminDb) {
+      const doc = await adminDb.collection('events').doc(resolvedParams.id).get();
+      if (doc.exists) {
+        event = { id: doc.id, ...doc.data() } as VillageEvent;
+      }
+    }
+  } catch (error) {
+    console.error('Error fetching event detail:', error);
+  }
+
+  if (!event || !event.approved) {
+    // Hide missing or unapproved events from public
     notFound();
   }
 
@@ -43,17 +56,19 @@ export default async function EventDetailPage({ params }: { params: Promise<{ id
   // 2. Fetch related events
   let relatedEvents: VillageEvent[] = [];
   try {
-    const relatedSnap = await adminDb.collection('events')
-      .where('approved', '==', true)
-      .where('category', '==', event.category)
-      .limit(4)
-      .get();
-      
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    let fetchedRelated = relatedSnap.docs.map((d: any) => d.data() as VillageEvent);
-    fetchedRelated = fetchedRelated.filter((e: VillageEvent) => e.id !== event.id); // exclude current
-    fetchedRelated.sort((a: VillageEvent, b: VillageEvent) => b.date - a.date);
-    relatedEvents = fetchedRelated.slice(0, 3); // Take max 3
+    if (adminDb) {
+      const relatedSnap = await adminDb.collection('events')
+        .where('approved', '==', true)
+        .where('category', '==', event.category)
+        .limit(4)
+        .get();
+
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      let fetchedRelated = relatedSnap.docs.map((d: any) => ({ id: d.id, ...d.data() }) as VillageEvent);
+      fetchedRelated = fetchedRelated.filter((e: VillageEvent) => e.id !== event!.id); // exclude current
+      fetchedRelated.sort((a: VillageEvent, b: VillageEvent) => b.date - a.date);
+      relatedEvents = fetchedRelated.slice(0, 3); // Take max 3
+    }
   } catch (error) {
     console.error('Error fetching related events:', error);
   }
@@ -211,7 +226,7 @@ export default async function EventDetailPage({ params }: { params: Promise<{ id
                       </div>
                       <div className="p-5 flex flex-col flex-1">
                         <h4 className="font-bold text-gray-900 mb-2 group-hover:text-[#1B4332] transition-colors line-clamp-1">{rel.title}</h4>
-                        <p className="text-xs text-gray-500 text-sm mb-4 leading-relaxed line-clamp-2 flex-1">{rel.description}</p>
+                        <p className="text-xs text-gray-500 mb-4 leading-relaxed line-clamp-2 flex-1">{rel.description}</p>
                         <div className="pt-3 border-t border-gray-50 text-xs font-semibold text-[#1B4332]">
                           {new Date(rel.date).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' })}
                         </div>

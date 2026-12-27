@@ -86,6 +86,7 @@ export default function Footer() {
             <h3 className="font-semibold text-sm mb-5 text-[#C9A84C] tracking-wider uppercase">Navigasi</h3>
             <div className="space-y-3">
               <Link href="/" className="block text-sm text-white/50 hover:text-white hover:translate-x-1 transition-all duration-200">Beranda</Link>
+              <Link href="/surat" className="block text-sm text-white/50 hover:text-white hover:translate-x-1 transition-all duration-200">Layanan Surat</Link>
               <Link href="/events" className="block text-sm text-white/50 hover:text-white hover:translate-x-1 transition-all duration-200">Acara & Kegiatan</Link>
               <Link href="/products" className="block text-sm text-white/50 hover:text-white hover:translate-x-1 transition-all duration-200">Produk Desa</Link>
               <Link href="/app" className="block text-sm text-white/50 hover:text-white hover:translate-x-1 transition-all duration-200">Unduh Aplikasi Warga</Link>
@@ -107,7 +108,7 @@ export default function Footer() {
               </div>
               <div className="flex items-center gap-2.5">
                 <Mail className="w-4 h-4 text-[#C9A84C] flex-shrink-0" />
-                <span className="text-sm text-white/50 break-all">desa.dlemer@bangkalankab.go.id</span>
+                <span className="text-[13px] text-white/50 sm:whitespace-nowrap break-words">desa.dlemer@bangkalankab.go.id</span>
               </div>
             </div>
           </div>

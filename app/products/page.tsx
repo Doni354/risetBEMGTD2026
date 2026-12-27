@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Product, getItemImages } from '@/lib/types';
 import { MessageCircle, ShoppingBag } from 'lucide-react';
 import Navbar from '@/components/navbar';
@@ -26,7 +26,11 @@ export default function ProductsPage() {
   const [hasMore, setHasMore] = useState(false);
   const [loading, setLoading] = useState(true);
   const [selectedCategory, setSelectedCategory] = useState<string>('all');
-  const [categories, setCategories] = useState<string[]>([]);
+
+  const categories = useMemo(
+    () => Array.from(new Set(products.map((p) => p.category).filter(Boolean))),
+    [products]
+  );
 
   useEffect(() => {
     const fetchProducts = async () => {
@@ -41,11 +45,6 @@ export default function ProductsPage() {
           setProducts((prev) => [...prev, ...data.products]);
         }
         setHasMore(data.hasMore);
-
-        const uniqueCategories = Array.from(
-          new Set(data.products.map((p) => p.category))
-        );
-        setCategories(uniqueCategories);
       } catch (error) {
         console.error('Failed to fetch products:', error);
       } finally {
@@ -83,7 +82,7 @@ export default function ProductsPage() {
             {categories.length > 0 && (
               <div className="mb-8 flex flex-wrap gap-2">
                 <button
-                  onClick={() => { setSelectedCategory('all'); setPage(1); }}
+                  onClick={() => setSelectedCategory('all')}
                   className={`px-4 py-2 rounded-xl text-sm font-medium transition ${
                     selectedCategory === 'all'
                       ? 'bg-[#1B4332] text-white'
@@ -95,7 +94,7 @@ export default function ProductsPage() {
                 {categories.map((cat) => (
                   <button
                     key={cat}
-                    onClick={() => { setSelectedCategory(cat); setPage(1); }}
+                    onClick={() => setSelectedCategory(cat)}
                     className={`px-4 py-2 rounded-xl text-sm font-medium transition ${
                       selectedCategory === cat
                         ? 'bg-[#1B4332] text-white'

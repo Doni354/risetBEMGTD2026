@@ -6,6 +6,7 @@ import { signInWithPopup, GoogleAuthProvider } from 'firebase/auth';
 import { auth } from '@/lib/firebase/config';
 import { useRouter } from 'next/navigation';
 import { Loader2 } from 'lucide-react';
+import Image from 'next/image';
 import Link from 'next/link';
 
 /**
@@ -56,12 +57,19 @@ export default function LoginPage() {
         <div className="bg-white rounded-2xl shadow-xl p-8 border border-gray-100">
           {/* Header */}
           <div className="text-center mb-8">
-            <div className="w-16 h-16 bg-[#1B4332] rounded-2xl flex items-center justify-center mx-auto mb-4">
-              <span className="text-2xl text-white font-bold">DK</span>
+            <div className="relative w-16 h-16 rounded-2xl overflow-hidden mx-auto mb-4 shadow-md ring-2 ring-[#1B4332]/15">
+              <Image
+                src="/logo-dlemer.jpg"
+                alt="Logo Desa Dlemer"
+                fill
+                className="object-cover"
+                sizes="64px"
+                priority
+              />
             </div>
             <h1 className="text-2xl font-bold text-gray-900">Admin Dashboard</h1>
             <p className="text-gray-500 mt-1 text-sm">
-              Masuk untuk mengelola profil dan produk desa
+              Masuk untuk mengelola profil, produk, acara, dan layanan surat desa
             </p>
           </div>
 

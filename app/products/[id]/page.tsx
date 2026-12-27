@@ -12,28 +12,41 @@ export const dynamic = 'force-dynamic';
 export const revalidate = 0;
 
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
-  const resolvedParams = await params;
-  const doc = await adminDb.collection('products').doc(resolvedParams.id).get();
-  if (!doc.exists) return { title: 'Produk Tidak Ditemukan' };
-  const data = doc.data() as Product;
-  
-  return {
-    title: `${data.name} | Produk Desa`,
-    description: data.description,
-  };
+  try {
+    const resolvedParams = await params;
+    if (!adminDb) return { title: 'Produk Desa | Desa Dlemer' };
+    const doc = await adminDb.collection('products').doc(resolvedParams.id).get();
+    if (!doc.exists) return { title: 'Produk Tidak Ditemukan' };
+    const data = doc.data() as Product;
+
+    return {
+      title: `${data.name} | Produk Desa`,
+      description: data.description,
+    };
+  } catch (error) {
+    console.error('Error generating product metadata:', error);
+    return { title: 'Produk Desa | Desa Dlemer' };
+  }
 }
 
 export default async function ProductDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const resolvedParams = await params;
-  
+
   // 1. Fetch main product
-  const doc = await adminDb.collection('products').doc(resolvedParams.id).get();
-  if (!doc.exists) notFound();
-  
-  const product = doc.data() as Product;
-  
-  if (!product.approved) {
-    // Hide unapproved products from public
+  let product: Product | null = null;
+  try {
+    if (adminDb) {
+      const doc = await adminDb.collection('products').doc(resolvedParams.id).get();
+      if (doc.exists) {
+        product = { id: doc.id, ...doc.data() } as Product;
+      }
+    }
+  } catch (error) {
+    console.error('Error fetching product detail:', error);
+  }
+
+  if (!product || !product.approved) {
+    // Hide missing or unapproved products from public
     notFound();
   }
 
@@ -42,18 +55,20 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
   // 2. Fetch related products
   let relatedProducts: Product[] = [];
   try {
-    const relatedSnap = await adminDb.collection('products')
-      .where('approved', '==', true)
-      .where('category', '==', product.category)
-      .limit(4)
-      .get();
-      
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    let fetchedRelated = relatedSnap.docs.map((d: any) => d.data() as Product);
-    fetchedRelated = fetchedRelated.filter((p: Product) => p.id !== product.id); // exclude current
-    
-    // Sort in code (or use created timestamp if available, here we just show what we got)
-    relatedProducts = fetchedRelated.slice(0, 3);
+    if (adminDb) {
+      const relatedSnap = await adminDb.collection('products')
+        .where('approved', '==', true)
+        .where('category', '==', product.category)
+        .limit(4)
+        .get();
+
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      let fetchedRelated = relatedSnap.docs.map((d: any) => ({ id: d.id, ...d.data() }) as Product);
+      fetchedRelated = fetchedRelated.filter((p: Product) => p.id !== product!.id); // exclude current
+
+      // Sort in code (or use created timestamp if available, here we just show what we got)
+      relatedProducts = fetchedRelated.slice(0, 3);
+    }
   } catch (error) {
     console.error('Error fetching related products:', error);
   }

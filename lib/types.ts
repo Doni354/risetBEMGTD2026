@@ -107,3 +107,106 @@ export interface AdminUser {
   lastLogin?: number;
   photoURL?: string;
 }
+
+/** Kategori layanan surat desa */
+export type LetterCategory =
+  | 'Kependudukan'
+  | 'Sosial'
+  | 'Usaha'
+  | 'Pertanahan'
+  | 'Nikah & Keluarga'
+  | 'Umum'
+  | 'Lainnya';
+
+/** Tipe field formulir pengajuan surat */
+export type LetterFieldType = 'text' | 'textarea' | 'number' | 'date' | 'select' | 'file';
+
+/** Definisi field formulir dinamis untuk layanan surat */
+export interface LetterFormField {
+  id: string;
+  label: string;
+  type: LetterFieldType;
+  required: boolean;
+  placeholder?: string;
+  helperText?: string;
+  options?: string[];
+}
+
+/** Lampiran dokumen (template layanan atau hasil surat) */
+export interface LetterAttachment {
+  name: string;
+  url: string;
+  publicId?: string;
+  fileType: string;
+  size?: number;
+}
+
+/** Langkah prosedur pengurusan surat */
+export interface LetterStep {
+  title: string;
+  description: string;
+}
+
+/** Layanan surat desa - collection: letter_services */
+export interface LetterService {
+  id: string;
+  title: string;
+  slug: string;
+  category: LetterCategory;
+  description: string;
+  estimatedTime: string;
+  fee: string;
+  requirements: string[];
+  steps: LetterStep[];
+  templates: LetterAttachment[];
+  formFields: LetterFormField[];
+  allowOnlineRequest: boolean;
+  isActive: boolean;
+  createdBy: string;
+  createdAt: number;
+  updatedAt: number;
+}
+
+/** Status pengajuan surat */
+export type LetterRequestStatus = 'pending' | 'processing' | 'completed' | 'rejected';
+
+/** Metode penyelesaian pengajuan surat */
+export type LetterCompletionType = 'pickup' | 'digital' | 'both';
+
+/** Lampiran berkas yang diunggah pemohon */
+export interface LetterRequestAttachment {
+  fieldId: string;
+  label: string;
+  name: string;
+  url: string;
+  publicId?: string;
+  fileType: string;
+  size?: number;
+}
+
+/** Pengajuan surat warga - collection: letter_requests */
+export interface LetterRequest {
+  id: string;
+  trackingCode: string;
+  serviceId: string;
+  serviceTitle: string;
+  serviceCategory: LetterCategory;
+  userId: string;
+  userEmail: string;
+  userName: string;
+  userPhotoURL?: string;
+  applicantName: string;
+  applicantNik: string;
+  applicantPhone: string;
+  applicantAddress: string;
+  formData: Record<string, string>;
+  attachments: LetterRequestAttachment[];
+  status: LetterRequestStatus;
+  adminNote?: string;
+  completionType?: LetterCompletionType;
+  resultFile?: LetterAttachment | null;
+  processedBy?: string;
+  processedAt?: number;
+  createdAt: number;
+  updatedAt: number;
+}

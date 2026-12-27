@@ -9,7 +9,7 @@ interface DangerZoneProps {
   onDataCleared?: () => void;
 }
 
-type DeleteTarget = 'products' | 'events' | 'all';
+type DeleteTarget = 'products' | 'events' | 'letters' | 'all';
 
 export default function DangerZone({ idToken, onDataCleared }: DangerZoneProps) {
   const [modalOpen, setModalOpen] = useState(false);
@@ -29,7 +29,8 @@ export default function DangerZone({ idToken, onDataCleared }: DangerZoneProps) 
     switch (target) {
       case 'products': return 'Semua Data Produk';
       case 'events': return 'Semua Data Acara';
-      case 'all': return 'SELURUH DATA (Produk & Acara)';
+      case 'letters': return 'Semua Layanan & Pengajuan Surat';
+      case 'all': return 'SELURUH DATA (Produk, Acara & Surat)';
     }
   };
 
@@ -59,7 +60,7 @@ export default function DangerZone({ idToken, onDataCleared }: DangerZoneProps) 
       }
 
       setFeedback({
-        msg: `Sukses! Berhasil menghapus ${data.deletedProductsCount || 0} produk dan ${data.deletedEventsCount || 0} acara. Database bersih untuk siap produksi!`,
+        msg: `Sukses! Berhasil menghapus ${data.deletedProductsCount || 0} produk, ${data.deletedEventsCount || 0} acara, ${data.deletedLetterServicesCount || 0} layanan surat, dan ${data.deletedLetterRequestsCount || 0} pengajuan surat. Database bersih untuk siap produksi!`,
         type: 'success',
       });
       setModalOpen(false);
@@ -111,7 +112,7 @@ export default function DangerZone({ idToken, onDataCleared }: DangerZoneProps) 
       )}
 
       {/* Action Buttons */}
-      <div className="grid sm:grid-cols-3 gap-3 pt-2">
+      <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-3 pt-2">
         <Button
           type="button"
           variant="outline"
@@ -130,6 +131,16 @@ export default function DangerZone({ idToken, onDataCleared }: DangerZoneProps) 
         >
           <Trash2 className="w-3.5 h-3.5 mr-1.5" />
           Hapus Semua Acara
+        </Button>
+
+        <Button
+          type="button"
+          variant="outline"
+          onClick={() => openDeleteModal('letters')}
+          className="border-red-300 text-red-700 hover:bg-red-100/60 rounded-xl text-xs h-10 font-semibold"
+        >
+          <Trash2 className="w-3.5 h-3.5 mr-1.5" />
+          Hapus Semua Layanan & Pengajuan Surat
         </Button>
 
         <Button

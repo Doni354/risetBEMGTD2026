@@ -15,6 +15,8 @@ type RouteParams = { params: Promise<{ id: string }> };
  */
 export async function GET(request: NextRequest, { params }: RouteParams) {
   try {
+    if (!adminDb) return NextResponse.json({ error: 'Database not initialized' }, { status: 500 });
+
     const { id } = await params;
     const docSnap = await adminDb.collection('events').doc(id).get();
 
@@ -38,6 +40,8 @@ export async function GET(request: NextRequest, { params }: RouteParams) {
  */
 export async function PATCH(request: NextRequest, { params }: RouteParams) {
   try {
+    if (!adminDb) return NextResponse.json({ error: 'Database not initialized' }, { status: 500 });
+
     const token = getTokenFromRequest(request);
     if (!token) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
 
@@ -51,7 +55,11 @@ export async function PATCH(request: NextRequest, { params }: RouteParams) {
     const existing = docSnap.data() as VillageEvent;
     const data = await request.json();
 
-    let updateData: Partial<VillageEvent> & { updatedAt: number; approvedBy?: string; approvedAt?: number };
+    let updateData: Omit<Partial<VillageEvent>, 'approvedAt'> & {
+      updatedAt: number;
+      approvedBy?: string;
+      approvedAt?: number | null;
+    };
 
     if (existing.createdBy === admin.id || isSuperAdmin(admin)) {
       // Full edit — event milik admin ini sendiri atau Super Admin
@@ -71,7 +79,7 @@ export async function PATCH(request: NextRequest, { params }: RouteParams) {
       updateData = {
         approved: data.approved,
         approvedBy: admin.id,
-        approvedAt: data.approved ? Date.now() : undefined,
+        approvedAt: data.approved ? Date.now() : null,
         updatedAt: Date.now(),
       };
     }
@@ -93,6 +101,8 @@ export async function PATCH(request: NextRequest, { params }: RouteParams) {
  */
 export async function DELETE(request: NextRequest, { params }: RouteParams) {
   try {
+    if (!adminDb) return NextResponse.json({ error: 'Database not initialized' }, { status: 500 });
+
     const token = getTokenFromRequest(request);
     if (!token) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
 
