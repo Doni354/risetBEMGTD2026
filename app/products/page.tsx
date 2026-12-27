@@ -4,7 +4,7 @@ import Link from 'next/link';
 
 import { useEffect, useMemo, useState } from 'react';
 import { Product, getItemImages } from '@/lib/types';
-import { MessageCircle, ShoppingBag } from 'lucide-react';
+import { MessageCircle, ShoppingBag, Store, ShieldCheck, Smartphone } from 'lucide-react';
 import Navbar from '@/components/navbar';
 import Footer from '@/components/footer';
 
@@ -61,17 +61,47 @@ export default function ProductsPage() {
       : products.filter((p) => p.category === selectedCategory);
 
   return (
-    <>
+    <div className="min-h-screen bg-[#FAFAF8] flex flex-col">
       <Navbar />
-      <main className="min-h-screen">
-        {/* Header */}
-        <section className="bg-[#1B4332] text-white py-16 px-4">
-          <div className="max-w-6xl mx-auto text-center">
-            <span className="text-[#C9A84C] font-semibold text-sm tracking-wider uppercase">Marketplace</span>
-            <h1 className="text-3xl md:text-4xl font-bold mt-2">Produk Desa Dlemer</h1>
-            <p className="text-white/60 mt-3 max-w-lg mx-auto text-sm">
-              Dukung ekonomi warga dengan membeli produk lokal berkualitas langsung dari desa
+      <main className="flex-1">
+        {/* ── Emerald Hero Section (Consistent with /surat, /events & /app) ── */}
+        <section className="relative overflow-hidden bg-gradient-to-b from-[#1B4332] via-[#143427] to-[#0D2B1D] text-white py-20 px-4">
+          <div className="absolute inset-0 bg-[linear-gradient(to_right,#ffffff06_1px,transparent_1px),linear-gradient(to_bottom,#ffffff06_1px,transparent_1px)] bg-[size:32px_32px]" />
+          <div className="absolute top-0 right-0 w-96 h-96 bg-[#C9A84C]/15 rounded-full blur-3xl -translate-y-1/2 translate-x-1/3 pointer-events-none" />
+          <div className="absolute bottom-0 left-0 w-80 h-80 bg-white/5 rounded-full blur-3xl translate-y-1/2 -translate-x-1/4 pointer-events-none" />
+
+          <div className="max-w-6xl mx-auto relative z-10 text-center">
+            <div className="inline-flex items-center gap-2 bg-white/10 backdrop-blur-md px-4 py-2 rounded-full border border-white/15 text-xs font-semibold text-[#C9A84C] mb-5">
+              <Store className="w-3.5 h-3.5" />
+              <span>Marketplace UMKM Desa Dlemer</span>
+            </div>
+
+            <h1 className="font-display text-4xl sm:text-5xl md:text-6xl font-bold text-white leading-tight tracking-tight mb-5">
+              Produk Unggulan{' '}
+              <span className="text-[#C9A84C]">Desa Dlemer</span>
+            </h1>
+
+            <p className="text-white/75 text-base md:text-lg max-w-2xl mx-auto leading-relaxed mb-8">
+              Dukung ekonomi lokal dengan membeli kuliner khas, kerajinan
+              tangan, dan hasil bumi berkualitas langsung dari warga Desa
+              Dlemer.
             </p>
+
+            {/* Feature Pills */}
+            <div className="flex flex-wrap items-center justify-center gap-3">
+              <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/10 border border-white/15 text-xs sm:text-sm text-white/90">
+                <ShoppingBag className="w-4 h-4 text-[#C9A84C]" />
+                <span>Langsung dari Pengrajin &amp; UMKM Lokal</span>
+              </div>
+              <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/10 border border-white/15 text-xs sm:text-sm text-white/90">
+                <ShieldCheck className="w-4 h-4 text-[#C9A84C]" />
+                <span>Terverifikasi Pemerintah Desa</span>
+              </div>
+              <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/10 border border-white/15 text-xs sm:text-sm text-white/90">
+                <Smartphone className="w-4 h-4 text-[#C9A84C]" />
+                <span>Pesan Praktis via WhatsApp</span>
+              </div>
+            </div>
           </div>
         </section>
 
@@ -220,6 +250,6 @@ export default function ProductsPage() {
         </section>
       </main>
       <Footer />
-    </>
+    </div>
   );
 }

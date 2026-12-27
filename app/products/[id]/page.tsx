@@ -79,11 +79,12 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
 
       <main className="flex-1">
         {/* Cover / Hero */}
-        <div className="bg-[#1B4332] py-16 px-4 relative overflow-hidden">
-          <div className="absolute top-0 right-0 w-96 h-96 bg-white/5 rounded-full blur-3xl -translate-y-1/2 translate-x-1/3" />
+        <div className="bg-gradient-to-b from-[#1B4332] via-[#143427] to-[#0D2B1D] py-16 px-4 relative overflow-hidden">
+          <div className="absolute inset-0 bg-[linear-gradient(to_right,#ffffff06_1px,transparent_1px),linear-gradient(to_bottom,#ffffff06_1px,transparent_1px)] bg-[size:32px_32px]" />
+          <div className="absolute top-0 right-0 w-96 h-96 bg-[#C9A84C]/15 rounded-full blur-3xl -translate-y-1/2 translate-x-1/3 pointer-events-none" />
           <div className="max-w-6xl mx-auto relative z-10 text-center">
-            <Link href="/products" className="inline-flex items-center gap-2 text-white/70 hover:text-white mb-6 transition-colors text-sm font-medium">
-              <ArrowLeft className="w-4 h-4" /> Katalog Produk
+            <Link href="/products" className="inline-flex items-center gap-2 text-white/80 hover:text-white mb-6 transition-colors text-sm font-medium">
+              <ArrowLeft className="w-4 h-4" /> Kembali ke Katalog Produk
             </Link>
           </div>
         </div>

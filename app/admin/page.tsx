@@ -8,18 +8,19 @@ import VillageProfileForm from '@/components/admin/village-profile-form';
 import ProductManagement from '@/components/admin/product-management';
 import EventManagement from '@/components/admin/event-management';
 import LetterManagement from '@/components/admin/letter-management';
+import AdminGuide from '@/components/admin/admin-guide';
 import DashboardStats from '@/components/admin/dashboard-stats';
 import RbacManagement from '@/components/admin/rbac-management';
 import DangerZone from '@/components/admin/danger-zone';
 import {
   Loader2, LogOut, LayoutDashboard, ShoppingBag, MapPin, ShieldAlert,
   CalendarDays, ChevronRight, Menu, X, ShieldCheck, Crown, ExternalLink,
-  Smartphone, FileText
+  Smartphone, FileText, BookOpen
 } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 
-type Module = 'dashboard' | 'products' | 'events' | 'letters' | 'profile' | 'rbac';
+type Module = 'dashboard' | 'products' | 'events' | 'letters' | 'profile' | 'guide' | 'rbac';
 
 interface NavItem {
   id: Module;
@@ -34,6 +35,7 @@ const ALL_NAV_ITEMS: NavItem[] = [
   { id: 'events', label: 'Acara Desa', icon: CalendarDays },
   { id: 'letters', label: 'Layanan Surat', icon: FileText },
   { id: 'profile', label: 'Profil Desa', icon: MapPin },
+  { id: 'guide', label: 'Panduan & FAQ', icon: BookOpen },
   { id: 'rbac', label: 'Manajemen Role (RBAC)', icon: ShieldCheck, superAdminOnly: true },
 ];
 
@@ -291,6 +293,18 @@ export default function AdminPage() {
           </div>
 
           <div className="ml-auto flex items-center gap-3">
+            <button
+              type="button"
+              onClick={() => setActiveModule('guide')}
+              className={`hidden sm:inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-xl transition ${
+                activeModule === 'guide'
+                  ? 'bg-[#1B4332] text-white'
+                  : 'text-[#1B4332] bg-[#1B4332]/8 hover:bg-[#1B4332]/15'
+              }`}
+            >
+              <BookOpen className="w-3.5 h-3.5" />
+              Panduan &amp; FAQ
+            </button>
             {isSuperAdmin && (
               <span className="hidden sm:inline-flex items-center gap-1.5 text-xs font-bold px-3 py-1 rounded-full bg-gradient-to-r from-amber-500/15 to-purple-500/15 text-purple-900 border border-purple-200/60">
                 <Crown className="w-3.5 h-3.5 text-amber-500" /> Super Admin
@@ -370,6 +384,8 @@ export default function AdminPage() {
               )}
             </div>
           )}
+
+          {activeModule === 'guide' && <AdminGuide />}
 
           {activeModule === 'rbac' && isSuperAdmin && (
             <RbacManagement

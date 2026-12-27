@@ -4,7 +4,7 @@ import { adminDb } from '@/lib/firebase/admin';
 import { VillageEvent, getItemImages } from '@/lib/types';
 import Navbar from '@/components/navbar';
 import Footer from '@/components/footer';
-import { CalendarDays, MapPin } from 'lucide-react';
+import { CalendarDays, MapPin, Users, Sparkles, Clock } from 'lucide-react';
 
 export const dynamic = 'force-dynamic';
 export const revalidate = 0;
@@ -35,19 +35,46 @@ export default async function EventsPage() {
       <Navbar />
 
       <main className="flex-1">
-        {/* Header */}
-        <div className="bg-[#1B4332] py-20 px-4 relative overflow-hidden">
-          <div className="absolute top-0 right-0 w-96 h-96 bg-white/5 rounded-full blur-3xl -translate-y-1/2 translate-x-1/3" />
-          <div className="absolute bottom-0 left-0 w-96 h-96 bg-[#C9A84C]/10 rounded-full blur-3xl translate-y-1/3 -translate-x-1/4" />
-          
+        {/* ── Emerald Hero Section (Consistent with /surat & /app) ── */}
+        <section className="relative overflow-hidden bg-gradient-to-b from-[#1B4332] via-[#143427] to-[#0D2B1D] text-white py-20 px-4">
+          <div className="absolute inset-0 bg-[linear-gradient(to_right,#ffffff06_1px,transparent_1px),linear-gradient(to_bottom,#ffffff06_1px,transparent_1px)] bg-[size:32px_32px]" />
+          <div className="absolute top-0 right-0 w-96 h-96 bg-[#C9A84C]/15 rounded-full blur-3xl -translate-y-1/2 translate-x-1/3 pointer-events-none" />
+          <div className="absolute bottom-0 left-0 w-80 h-80 bg-white/5 rounded-full blur-3xl translate-y-1/2 -translate-x-1/4 pointer-events-none" />
+
           <div className="max-w-6xl mx-auto relative z-10 text-center">
-            <span className="text-[#C9A84C] font-semibold text-sm tracking-widest uppercase mb-3 block text-shadow-sm">Agenda Desa</span>
-            <h1 className="text-4xl md:text-5xl font-bold text-white mb-4">Acara & Kegiatan</h1>
-            <p className="text-white/70 max-w-2xl mx-auto">
-              Ikuti jadwal kegiatan warga, festival, rapat terbuka, dan perlombaan yang diselenggarakan di desa kami.
+            <div className="inline-flex items-center gap-2 bg-white/10 backdrop-blur-md px-4 py-2 rounded-full border border-white/15 text-xs font-semibold text-[#C9A84C] mb-5">
+              <CalendarDays className="w-3.5 h-3.5" />
+              <span>Agenda Resmi Desa Dlemer</span>
+            </div>
+
+            <h1 className="font-display text-4xl sm:text-5xl md:text-6xl font-bold text-white leading-tight tracking-tight mb-5">
+              Acara &amp; Kegiatan{' '}
+              <span className="text-[#C9A84C]">Desa</span>
+            </h1>
+
+            <p className="text-white/75 text-base md:text-lg max-w-2xl mx-auto leading-relaxed mb-8">
+              Ikuti jadwal kegiatan warga, pengajian, festival budaya, rapat
+              terbuka, dan perlombaan yang diselenggarakan di lingkungan Desa
+              Dlemer.
             </p>
+
+            {/* Feature Pills */}
+            <div className="flex flex-wrap items-center justify-center gap-3">
+              <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/10 border border-white/15 text-xs sm:text-sm text-white/90">
+                <Sparkles className="w-4 h-4 text-[#C9A84C]" />
+                <span>Kegiatan Sosial, Budaya &amp; Keagamaan</span>
+              </div>
+              <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/10 border border-white/15 text-xs sm:text-sm text-white/90">
+                <Users className="w-4 h-4 text-[#C9A84C]" />
+                <span>Terbuka untuk Seluruh Warga</span>
+              </div>
+              <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/10 border border-white/15 text-xs sm:text-sm text-white/90">
+                <Clock className="w-4 h-4 text-[#C9A84C]" />
+                <span>Daftarkan Acara via Aplikasi Warga</span>
+              </div>
+            </div>
           </div>
-        </div>
+        </section>
 
         {/* Content */}
         <div className="max-w-6xl mx-auto px-4 py-16">
