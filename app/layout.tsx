@@ -86,15 +86,11 @@ const jsonLd = {
   },
   contactPoint: {
     '@type': 'ContactPoint',
-    telephone: '+62-812-3456-7890',
-    email: 'desa.dlemer@bangkalankab.go.id',
+    telephone: '+62-857-3101-8975',
+    email: 'pemdesdlemer.official@gmail.com',
     contactType: 'customer service',
     availableLanguage: 'Indonesian',
   },
-  sameAs: [
-    'https://instagram.com/desa_dlemer',
-    'https://facebook.com/desa.dlemer',
-  ],
 };
 
 export default function RootLayout({

@@ -29,7 +29,7 @@ export const dynamic = 'force-dynamic';
 export const revalidate = 0;
 
 function formatWhatsAppUrl(raw?: string): string {
-  const fallback = 'https://wa.me/6281234567890';
+  const fallback = 'https://wa.me/6285731018975';
   if (!raw || !raw.trim()) return fallback;
   const trimmed = raw.trim();
   if (/^https?:\/\//i.test(trimmed)) return trimmed;

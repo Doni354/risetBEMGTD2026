@@ -11,8 +11,8 @@ export const MOCK_VILLAGE_PROFILE: VillageProfile = {
     'Desa Dlemer adalah desa yang terletak di Kecamatan Kwanyar, Kabupaten Bangkalan, Pulau Madura, Jawa Timur. Desa ini dikenal dengan kekayaan budaya lokal, kehidupan agraris yang kental, serta keramahan masyarakatnya yang menjunjung tinggi nilai-nilai adat Madura.\n\nMayoritas penduduk bermata pencaharian sebagai petani tegalan, peternak sapi Madura, penjahit, serta pengrajin batik dan kerajinan lokal. Produk unggulan desa meliputi kerupuk udang, petis, batik Madura, dan hasil ternak. Desa Dlemer menjadi salah satu objek riset dan pengabdian masyarakat dari berbagai perguruan tinggi dalam rangka pengembangan ekonomi kreatif berbasis kearifan lokal.',
   location: 'Desa Dlemer, Kecamatan Kwanyar, Kabupaten Bangkalan, Madura, Jawa Timur',
   imageUrl: '/dlemer_hero.jpg',
-  contactEmail: 'desa.dlemer@bangkalankab.go.id',
-  contactPhone: '+62 812-3456-7890',
+  contactEmail: 'pemdesdlemer.official@gmail.com',
+  contactPhone: '+62 857-3101-8975',
   visionMission:
     'Visi: Mewujudkan Desa Dlemer sebagai desa mandiri, sejahtera, dan berbudaya berbasis kearifan lokal Madura.\n\nMisi:\n1. Mengembangkan potensi pertanian dan peternakan secara berkelanjutan.\n2. Meningkatkan kualitas sumber daya manusia melalui pendidikan dan pelatihan keterampilan.\n3. Melestarikan budaya dan kearifan lokal Madura.\n4. Mendorong ekonomi kreatif berbasis produk unggulan desa.',
   demographics: {
@@ -47,9 +47,7 @@ export const MOCK_VILLAGE_PROFILE: VillageProfile = {
     },
   ],
   socialMedia: {
-    instagram: 'https://instagram.com/desa_dlemer',
-    facebook: 'https://facebook.com/desa.dlemer',
-    whatsapp: 'https://wa.me/6281234567890',
+    whatsapp: 'https://wa.me/6285731018975',
   },
   createdAt: Date.now(),
   updatedAt: Date.now(),
@@ -67,7 +65,7 @@ export const MOCK_PRODUCTS: Product[] = [
     category: 'Makanan & Minuman',
     stock: 50,
     whatsappLink:
-      'https://wa.me/6281234567890?text=Halo%2C+saya+tertarik+membeli+Kerupuk+Udang+Khas+Madura.',
+      'https://wa.me/6285731018975?text=Halo%2C+saya+tertarik+membeli+Kerupuk+Udang+Khas+Madura.',
     approved: true,
     createdBy: 'system',
     createdAt: Date.now(),
@@ -84,7 +82,7 @@ export const MOCK_PRODUCTS: Product[] = [
     category: 'Makanan & Minuman',
     stock: 30,
     whatsappLink:
-      'https://wa.me/6281234567890?text=Halo%2C+saya+tertarik+membeli+Petis+Udang+Madura.',
+      'https://wa.me/6285731018975?text=Halo%2C+saya+tertarik+membeli+Petis+Udang+Madura.',
     approved: true,
     createdBy: 'system',
     createdAt: Date.now(),
@@ -101,7 +99,7 @@ export const MOCK_PRODUCTS: Product[] = [
     category: 'Kerajinan',
     stock: 15,
     whatsappLink:
-      'https://wa.me/6281234567890?text=Halo%2C+saya+tertarik+membeli+Batik+Madura+Tulis.',
+      'https://wa.me/6285731018975?text=Halo%2C+saya+tertarik+membeli+Batik+Madura+Tulis.',
     approved: true,
     createdBy: 'system',
     createdAt: Date.now(),

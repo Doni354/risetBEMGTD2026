@@ -226,28 +226,18 @@ export default function VillageProfileForm({ initialData, idToken, onSuccess }: 
       </div>
 
       <div className={sectionClass}>
-        <h3 className="text-base font-semibold text-gray-900">Media Sosial & WhatsApp</h3>
-        <div className="grid md:grid-cols-3 gap-4">
-          <div>
-            <label className={labelClass}>Instagram (URL)</label>
-            <input type="url" name="social_instagram" value={formData.socialMedia?.instagram || ''} onChange={handleChange} className={inputClass} placeholder="https://instagram.com/..." />
-          </div>
-          <div>
-            <label className={labelClass}>Facebook (URL)</label>
-            <input type="url" name="social_facebook" value={formData.socialMedia?.facebook || ''} onChange={handleChange} className={inputClass} placeholder="https://facebook.com/..." />
-          </div>
-          <div>
-            <label className={labelClass}>Nomor WhatsApp Desa</label>
-            <input
-              type="text"
-              name="social_whatsapp"
-              value={formData.socialMedia?.whatsapp || ''}
-              onChange={handleChange}
-              className={inputClass}
-              placeholder="081234567890"
-            />
-            <p className="text-[11px] text-gray-400 mt-1">Cukup masukkan nomor telepon biasa.</p>
-          </div>
+        <h3 className="text-base font-semibold text-gray-900">WhatsApp Resmi Desa</h3>
+        <div className="max-w-md">
+          <label className={labelClass}>Nomor WhatsApp Desa</label>
+          <input
+            type="text"
+            name="social_whatsapp"
+            value={formData.socialMedia?.whatsapp || ''}
+            onChange={handleChange}
+            className={inputClass}
+            placeholder="085731018975"
+          />
+          <p className="text-[11px] text-gray-400 mt-1">Cukup masukkan nomor telepon biasa.</p>
         </div>
       </div>
 
